@@ -1,0 +1,1027 @@
+import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
+import React, { useState, useEffect, useRef } from "react";
+import { 
+  Menu, X, Instagram, Mail, 
+  ChevronRight, ChevronLeft, ExternalLink, Smartphone, Monitor, Send,
+  Trophy, Shirt, PenTool
+} from "lucide-react";
+
+// --- Icons ---
+const WhatsApp = ({ size = 24, className = "" }: { size?: number; className?: string }) => (
+  <svg 
+    width={size} 
+    height={size} 
+    viewBox="0 0 24 24" 
+    fill="currentColor" 
+    className={className}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+  </svg>
+);
+
+// --- Types ---
+interface Project {
+  id: number;
+  title: string;
+  subtitle?: string;
+  category: string;
+  image: string;
+  description: string;
+}
+
+interface Skill {
+  name: string;
+  icon: React.ReactNode;
+  level: number;
+}
+
+interface Testimonial {
+  name: string;
+  role: string;
+  content: string;
+  avatar: string;
+}
+
+// --- Components ---
+
+const Navbar = () => {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const navLinks = [
+    { name: "Home", href: "#home" },
+    { name: "About", href: "#about" },
+    { name: "Skills", href: "#skills" },
+    { name: "Projects", href: "#projects" },
+    { name: "Contact", href: "#contact" },
+  ];
+
+  return (
+    <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${isScrolled ? "glass-panel py-4 border-b border-white/5" : "bg-transparent py-6"}`}>
+      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+        <motion.a 
+          href="#home"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="text-2xl font-display font-bold tracking-tighter"
+        >
+          SX<span className="text-accent-orange">.</span>
+        </motion.a>
+
+        {/* Desktop Menu */}
+        <div className="hidden md:flex gap-8 items-center">
+          {navLinks.map((link, i) => (
+            <motion.a
+              key={link.name}
+              href={link.href}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.1 }}
+              className="text-sm font-medium text-text-secondary hover:text-accent-orange transition-colors relative group"
+            >
+              {link.name}
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent-orange transition-all duration-300 group-hover:w-full"></span>
+            </motion.a>
+          ))}
+          <motion.a
+            href="#contact"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="px-5 py-2 rounded-full bg-gradient-accent text-white text-sm font-bold shadow-lg shadow-accent-orange/20 hover:shadow-accent-orange/40 transition-all"
+          >
+            Hire Me
+          </motion.a>
+        </div>
+
+        {/* Mobile Toggle */}
+        <button 
+          className="md:hidden text-text-primary"
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        >
+          {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, x: "100%" }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: "100%" }}
+            className="fixed inset-0 bg-bg-deep z-40 flex flex-col items-center justify-center gap-8 md:hidden"
+          >
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-3xl font-display font-bold hover:text-accent-orange transition-colors"
+              >
+                {link.name}
+              </a>
+            ))}
+            <a
+              href="#contact"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="px-8 py-3 rounded-full bg-gradient-accent text-white text-lg font-bold"
+            >
+              Hire Me
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
+};
+
+const SectionHeading = ({ title, subtitle, centered = false }: { title: string, subtitle?: string, centered?: boolean }) => (
+  <div className={`mb-16 ${centered ? "text-center" : "text-left"}`}>
+    {subtitle && (
+      <motion.p 
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="text-accent-orange font-bold tracking-widest uppercase text-xs mb-2"
+      >
+        {subtitle}
+      </motion.p>
+    )}
+    <motion.h2 
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: 0.1 }}
+      className="text-4xl md:text-5xl font-bold"
+    >
+      {title}
+    </motion.h2>
+    <motion.div 
+      initial={{ width: 0 }}
+      whileInView={{ width: 60 }}
+      viewport={{ once: true }}
+      transition={{ delay: 0.3, duration: 0.8 }}
+      className={`h-1 bg-gradient-accent mt-4 ${centered ? "mx-auto" : ""}`}
+    />
+  </div>
+);
+
+const Lightbox = ({ images, initialIndex, onClose }: { images: string[], initialIndex: number | null, onClose: () => void }) => {
+  const [currentIndex, setCurrentIndex] = useState<number | null>(initialIndex);
+
+  useEffect(() => {
+    setCurrentIndex(initialIndex);
+  }, [initialIndex]);
+
+  const handleNext = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (currentIndex !== null) {
+      setCurrentIndex((currentIndex + 1) % images.length);
+    }
+  };
+
+  const handlePrev = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (currentIndex !== null) {
+      setCurrentIndex((currentIndex - 1 + images.length) % images.length);
+    }
+  };
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (currentIndex === null) return;
+      if (e.key === 'ArrowRight') setCurrentIndex((currentIndex + 1) % images.length);
+      if (e.key === 'ArrowLeft') setCurrentIndex((currentIndex - 1 + images.length) % images.length);
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentIndex, images.length, onClose]);
+
+  return (
+    <AnimatePresence>
+      {currentIndex !== null && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/95 backdrop-blur-sm p-4 md:p-12 cursor-zoom-out"
+        >
+          <motion.button
+            onClick={onClose}
+            className="absolute top-6 right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white z-[120] transition-colors"
+          >
+            <X size={28} />
+          </motion.button>
+
+          {images.length > 1 && (
+            <>
+              <button
+                onClick={handlePrev}
+                className="absolute left-4 md:left-10 p-4 rounded-full bg-white/5 hover:bg-white/10 text-white z-[120] transition-colors"
+              >
+                <ChevronLeft size={32} />
+              </button>
+              <button
+                onClick={handleNext}
+                className="absolute right-4 md:right-10 p-4 rounded-full bg-white/5 hover:bg-white/10 text-white z-[120] transition-colors"
+              >
+                <ChevronRight size={32} />
+              </button>
+            </>
+          )}
+          
+          <motion.div
+            key={currentIndex}
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.9, opacity: 0 }}
+            className="relative max-w-full max-h-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={images[currentIndex]}
+              alt={`Large view ${currentIndex + 1}`}
+              className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl border border-white/10"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute bottom-[-40px] left-1/2 -translate-x-1/2 text-white/60 text-sm font-mono">
+              {currentIndex + 1} / {images.length}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+const MarqueeRow = ({ images, direction = 'left', title, onImageClick, aspectRatio = "aspect-video" }: { 
+  images: string[], 
+  direction?: 'left' | 'right', 
+  title: string, 
+  onImageClick: (img: string) => void,
+  aspectRatio?: string
+}) => {
+  const [isPaused, setIsPaused] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handlePress = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setIsPaused(true);
+  };
+
+  const handleRelease = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      setIsPaused(false);
+    }, 3000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  return (
+    <div 
+      className="relative overflow-hidden py-4 group/marquee"
+      onMouseDown={handlePress}
+      onMouseUp={handleRelease}
+      onMouseLeave={handleRelease}
+      onTouchStart={handlePress}
+      onTouchEnd={handleRelease}
+    >
+      <div 
+        className={`flex gap-4 w-max ${direction === 'left' ? 'animate-marquee-left' : 'animate-marquee-right'} ${isPaused ? 'pause-animation' : ''}`}
+      >
+        {/* Triple the images for a very long seamless loop */}
+        {[...images, ...images, ...images].map((img, idx) => (
+          <motion.div 
+            key={idx}
+            whileHover={{ y: -10, scale: 1.02 }}
+            onClick={() => onImageClick(img)}
+            className={`group relative ${
+              aspectRatio === 'aspect-square' 
+                ? 'w-[200px] md:w-[280px]' 
+                : aspectRatio === 'aspect-[4/5]'
+                  ? 'w-[160px] md:w-[220px]'
+                  : 'w-[240px] md:w-[340px]'
+            } ${aspectRatio} rounded-2xl overflow-hidden bg-white/5 border border-white/10 cursor-pointer shrink-0`}
+          >
+            <img 
+              src={img} 
+              alt={`${title} ${idx + 1}`}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              referrerPolicy="no-referrer"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-end justify-center p-6">
+              <motion.button 
+                initial={{ y: 10, opacity: 0 }}
+                whileHover={{ y: 0, opacity: 1 }}
+                className="px-6 py-2 rounded-full bg-accent-orange text-white text-xs font-bold uppercase tracking-widest shadow-lg shadow-accent-orange/20 flex items-center gap-2"
+              >
+                <ExternalLink size={14} />
+                View Large
+              </motion.button>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const GalleryModal = ({ isOpen, onClose, images, title, aspectRatio = "aspect-video", singleRow = false, rowsCount }: { 
+  isOpen: boolean, 
+  onClose: () => void, 
+  images: string[], 
+  title: string,
+  aspectRatio?: string,
+  singleRow?: boolean,
+  rowsCount?: number
+}) => {
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => { document.body.style.overflow = 'unset'; };
+  }, [isOpen]);
+
+  // Split images into rows for marquee
+  const numRows = rowsCount || (singleRow ? 1 : (images.length > 12 ? 3 : 2));
+  const rowSize = Math.ceil(images.length / numRows);
+  const rows = Array.from({ length: numRows }, (_, i) => 
+    images.slice(i * rowSize, (i + 1) * rowSize)
+  );
+
+  return (
+    <>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 bg-bg-deep/95 backdrop-blur-xl"
+          >
+            <motion.div 
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="relative w-full max-w-7xl max-h-[90vh] overflow-hidden flex flex-col glass-panel border border-white/10 rounded-3xl shadow-2xl"
+            >
+              <div className="flex justify-between items-center p-6 border-b border-white/5">
+                <h2 className="text-2xl font-bold text-white">{title}</h2>
+                <button 
+                  onClick={onClose}
+                  className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors text-white group"
+                >
+                  <X size={24} className="group-hover:rotate-90 transition-transform duration-300" />
+                </button>
+              </div>
+              
+              <div className="flex-1 overflow-y-auto py-6 custom-scrollbar">
+                <div className="flex flex-col gap-2">
+                  {rows.map((row, idx) => (
+                    row.length > 0 && (
+                      <div key={idx}>
+                        <MarqueeRow 
+                          images={row} 
+                          direction={idx % 2 === 0 ? "left" : "right"} 
+                          title={title} 
+                          onImageClick={(img) => { setSelectedIndex(images.indexOf(img)); }} 
+                          aspectRatio={aspectRatio} 
+                        />
+                      </div>
+                    )
+                  ))}
+                </div>
+                
+                <div className="mt-10 px-10 text-center">
+                  <p className="text-text-secondary text-sm italic">
+                    Click and hold any row to pause the animation. Click an image to view it in full size.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <Lightbox images={images} initialIndex={selectedIndex} onClose={() => setSelectedIndex(null)} />
+    </>
+  );
+};
+
+const thumbnailGallery = [
+  "https://image2url.com/r2/default/images/1771937286398-ed0f5963-7df2-4bd9-9751-b7f1ec8159b9.jpg",
+  "https://image2url.com/r2/default/images/1771937426153-3025fd96-da90-4b0f-a6cf-c13801e011da.jpg",
+  "https://image2url.com/r2/default/images/1771936148367-7cad86b1-c7ad-4199-b72a-74e33f96c09a.jpg",
+  "https://image2url.com/r2/default/images/1771936223400-5cf5e958-1e2e-483d-9021-0a8536b9e39b.jpg",
+  "https://image2url.com/r2/default/images/1771936300908-c5b6bdfc-43f1-4759-ad80-04f96113ff2e.jpg",
+  "https://image2url.com/r2/default/images/1771943629551-8fa32542-4fd5-4041-b6c3-2c81ada1d1cd.jpg",
+  "https://image2url.com/r2/default/images/1771960862332-64f4c5c6-fca7-4598-862f-10052a947613.jpg",
+  "https://image2url.com/r2/default/images/1772499635339-6b88df2c-7649-4af4-bff6-12692856ef49.jpg",
+  "https://image2url.com/r2/default/images/1772500210598-ec8f81c0-aae0-4e17-98d9-9455bb90179f.jpg",
+  "https://image2url.com/r2/default/images/1772500502661-30f3eebf-b1b1-4e4f-b71e-8948790ce586.jpg",
+  "https://image2url.com/r2/default/images/1772500610041-10c7948d-4577-46e8-9686-035bc944748b.jpg",
+  "https://image2url.com/r2/default/images/1772500756683-7c82c1e0-c821-4ab6-9d6c-1bd647def603.jpg",
+];
+
+const socialMediaGallery = [
+  "https://image2url.com/r2/default/images/1772501103507-eb6a01b8-36a5-43ce-88c8-54ac5d0118db.png",
+  "https://image2url.com/r2/default/images/1772501302142-cbce1146-efc3-4882-8c24-d5e72afb13b3.jpg",
+  "https://image2url.com/r2/default/images/1772501482385-3321840e-c1a0-42c1-84ce-97a43d6e2840.png",
+  "https://image2url.com/r2/default/images/1772501637593-43448726-0a67-42da-9ca2-aa648290b204.png",
+  "https://image2url.com/r2/default/images/1772501911424-141be54b-6fa1-4e5f-bb44-08827bbd0e60.png",
+  "https://image2url.com/r2/default/images/1772502145476-f460b0c0-c678-4eaf-ad19-9de5f553b9e2.png",
+  "https://image2url.com/r2/default/images/1772502364355-ea74e0dd-bad7-4631-ab8f-6b0c84bd384e.png",
+  "https://image2url.com/r2/default/images/1772502748193-fd023a74-fcf9-46cc-8dfd-39b04d217f2f.png",
+  "https://image2url.com/r2/default/images/1772502887360-69ba48cf-88f5-4eca-a3ce-d11a3ce5aeea.png",
+  "https://image2url.com/r2/default/images/1772503454585-bc01af12-c680-4f12-a399-10695b8aa929.png",
+];
+
+const jerseyGallery = [
+  "https://image2url.com/r2/default/images/1772503666469-fd8d3a73-0d3b-4dc0-a7d3-3d27e6c4abc7.png",
+  "https://image2url.com/r2/default/images/1772504120939-f549b395-1e2f-4020-b4f7-61d0258e0969.png",
+  "https://image2url.com/r2/default/images/1772504185246-eee3c963-0512-475a-95fc-1ef5492ddea6.png",
+  "https://image2url.com/r2/default/images/1772504536896-d87f87a3-ed70-47eb-a5cb-44948e08be4c.png",
+  "https://image2url.com/r2/default/images/1772505303429-42b6453d-5e79-438b-bfa8-69d3aa51b8dd.png",
+  "https://image2url.com/r2/default/images/1772505471829-79b7651f-217e-4ce1-b710-62a58f7ad49e.png",
+  "https://image2url.com/r2/default/images/1772505614043-6fd6a9ae-04b1-4949-b2ba-a15d0d4e75b4.png",
+  "https://image2url.com/r2/default/images/1772505824536-9e1c2715-a8a1-4bf3-900e-213da76e8bde.png",
+];
+
+const logoGallery = [
+  "https://image2url.com/r2/default/images/1772506357548-d958b280-7dbd-4e9c-a74d-9892e122976e.png",
+  "https://image2url.com/r2/default/images/1772506587513-1652ae64-4955-40ce-8081-9b60f58690be.jpg",
+  "https://image2url.com/r2/default/images/1772575298437-eade747d-630d-4614-afb5-0891941d2388.png",
+  "https://image2url.com/r2/default/images/1772575389463-9402aab2-4652-464a-896e-cb51f1c02631.png",
+  "https://image2url.com/r2/default/images/1772575519647-bd0df65d-ffb6-4def-8eed-be5cb3b24b18.png",
+  "https://image2url.com/r2/default/images/1772575717346-dcab19ad-8f19-424c-88bb-b1ecef101d5f.png",
+  "https://image2url.com/r2/default/images/1772575864085-32dc7d7e-53bb-4526-aaf8-493c17757a38.png",
+  "https://image2url.com/r2/default/images/1772575934125-5e79a688-5e1a-4050-85a2-5472bcfa2f48.png",
+];
+
+const tournamentVisualsGallery = [
+  "https://image2url.com/r2/default/images/1772578058696-f2431a2a-19ef-4365-9acb-7efdef8adf93.png",
+  "https://image2url.com/r2/default/images/1772578177828-fcd9e287-074a-49a3-816c-fcddcc939f93.png",
+  "https://image2url.com/r2/default/images/1772578231541-88a62d0c-f843-46ec-8fa4-44aadf61af0e.png",
+  "https://image2url.com/r2/default/images/1772578339507-d1eb7215-8103-48cf-8c19-aec1405d635a.png",
+  "https://image2url.com/r2/default/images/1772578491316-2b3af4e3-3c97-4759-9872-c629f7d9c718.png",
+  "https://image2url.com/r2/default/images/1772579041234-5e29e486-d866-4540-9329-44212040a03e.png",
+  "https://image2url.com/r2/default/images/1772579138931-483e354c-3b73-40be-80e1-b285ebc8be69.png",
+  "https://image2url.com/r2/default/images/1772579239150-658a5e16-047d-4da3-b490-51e623ccbe51.png",
+  "https://image2url.com/r2/default/images/1772579475356-f2cc6c0b-d0d5-40e3-97ca-6841562d0c30.png",
+  "https://image2url.com/r2/default/images/1772579636605-143bbf72-c9da-4915-ade1-cd7aced2db1a.png",
+  "https://image2url.com/r2/default/images/1772584195163-61ae0b24-f2f4-45ce-9ff0-aa2646ac2d17.png",
+  "https://image2url.com/r2/default/images/1772584383783-5251e542-7464-4b1e-8980-622d2112031e.png",
+  "https://image2url.com/r2/default/images/1772584582545-100a5b9a-ca98-4185-924b-0183da060261.png",
+  "https://image2url.com/r2/default/images/1772584910659-89bc7a9e-138d-480e-a0d7-222d5160a673.png",
+  "https://image2url.com/r2/default/images/1772585145586-8d87483d-508f-43f6-accd-3fb200ba530a.png",
+  "https://image2url.com/r2/default/images/1772585297351-df81cf26-2404-4995-a8ae-f51cf14b2d21.png",
+  "https://image2url.com/r2/default/images/1772585874182-24f565b4-db8d-4107-b48e-9d8c10600964.png",
+  "https://image2url.com/r2/default/images/1772586007789-82ca6ff4-1c80-48c6-8440-b8b386bc8aa5.png",
+  "https://image2url.com/r2/default/images/1772586128492-17c8e4ca-f191-4803-9e28-7b1795b3f269.png",
+  "https://image2url.com/r2/default/images/1772586266101-d54d90d9-2a8f-471f-bcf0-398448b09bb9.png",
+  "https://image2url.com/r2/default/images/1772586465345-36869e18-f23c-48ee-bd5b-8a0c3e1265d1.png",
+  "https://image2url.com/r2/default/images/1772586657356-7a831d8f-0aae-4f8e-b3cd-9711bb8484de.png",
+  "https://image2url.com/r2/default/images/1772586701110-e8551e77-b44f-4072-a08c-30f889e683f9.png",
+  "https://image2url.com/r2/default/images/1772586816936-44b8ab6d-874a-4b6d-aa7f-ea7eb153b92b.png",
+  "https://image2url.com/r2/default/images/1772587003980-4c59a576-dd83-4f35-afb7-a58183a7e0cd.png",
+];
+
+export default function App() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const [activeGallery, setActiveGallery] = useState<string | null>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: ""
+  });
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleWhatsAppSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const { name, email, subject, message } = formData;
+    const text = encodeURIComponent(
+      `*New Message from Portfolio*\n\n` +
+      `*Name:* ${name}\n` +
+      `*Email:* ${email}\n` +
+      `*Subject:* ${subject}\n` +
+      `*Message:* ${message}`
+    );
+    window.open(`https://wa.me/923284358035?text=${text}`, "_blank");
+  };
+
+  const projects: Project[] = [
+    { id: 1, title: "THUMBNIAL DESIGN", subtitle: "HIGH CLICKRATE THUMBNAIL DESIGNS", category: "Thumbnail Design", image: "https://image2url.com/r2/default/images/1771883461090-a064d960-b7c6-4fa8-83f9-f5af69a40b7a.jpg", description: "" },
+    { id: 2, title: "SOCIAL MEDIA DESIGN'S", category: "Social Media Design", image: "https://image2url.com/r2/default/images/1771926742895-2305ae8e-322d-43aa-87bd-b8a073aa3d9d.jpg", description: "" },
+    { id: 3, title: "JERSEY/KIT DESIGN", category: "Jersey Design", image: "https://image2url.com/r2/default/images/1771929774331-a49299dd-9391-4fbd-80dd-792d8dbf1145.jpg", description: "" },
+    { id: 4, title: "TOURNAMENT VISUALS", category: "Tournament Visuals", image: "https://image2url.com/r2/default/images/1771931999747-39971dcb-d363-41f4-8c43-134907acab27.jpg", description: "" },
+    { id: 5, title: "LOGO'S", subtitle: "LOGO DESIGN", category: "Logo's", image: "https://image2url.com/r2/default/images/1771930111366-2d910b25-f9be-4ce4-903b-8b2ef80f23cd.jpg", description: "" },
+  ];
+
+  const skills: Skill[] = [
+    { name: "Thumbnail Design", icon: <Monitor size={20} />, level: 98 },
+    { name: "Social Media Design", icon: <Smartphone size={20} />, level: 95 },
+    { name: "Jersey Design", icon: <Shirt size={20} />, level: 92 },
+    { name: "Tournament Visuals", icon: <Trophy size={20} />, level: 94 },
+    { name: "Logo's", icon: <PenTool size={20} />, level: 90 },
+  ];
+
+  const testimonials: Testimonial[] = [
+    { name: "98 SCRIMS SYSTEM", role: "PUBG MOBILE ESPORTS TOURNAMENT ORG", content: "Worked with 98 Scrims System, a PUBG Mobile tournament organizer,", avatar: "https://image2url.com/r2/default/images/1772593644202-2176d21a-7e13-422a-8f37-38e76e976b70.jpg" },
+    { name: "STRIKER4RCE", role: "PUBG MOBILE ESPORTS TEAM", content: "I work with PUBG Mobile esports team Striker4rce", avatar: "https://image2url.com/r2/default/images/1772594222382-8227e534-af4d-49f5-952a-aa0a1bd8a4db.png" },
+    { name: "PUBG CAMPUS CLUB", role: "PUBG MOBILE COMMUNITY", content: "worked for CAMPUS CLUB", avatar: "https://image2url.com/r2/default/images/1772594797869-abc6d117-f464-43d9-b8c3-3345c3ae2201.png" },
+  ];
+
+  return (
+    <div className="relative">
+      {/* Scroll Progress */}
+      <motion.div 
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-accent z-[60] origin-left"
+        style={{ scaleX }}
+      />
+
+      <Navbar />
+
+      {/* Hero Section */}
+      <section id="home" className="min-h-screen flex flex-col justify-center items-center relative overflow-hidden px-6">
+        {/* Background Accents */}
+        <div className="absolute top-[-10%] left-[-5%] w-[40%] h-[40%] bg-accent-orange/10 blur-[120px] rounded-full" />
+        <div className="absolute bottom-[-10%] right-[-5%] w-[40%] h-[40%] bg-accent-red/10 blur-[120px] rounded-full" />
+        
+        {/* Abstract streaks */}
+        <div className="absolute top-1/4 left-0 w-full h-px bg-linear-to-r from-transparent via-accent-orange/20 to-transparent rotate-[-15deg]" />
+        <div className="absolute top-1/3 left-0 w-full h-px bg-linear-to-r from-transparent via-accent-gold/10 to-transparent rotate-[10deg]" />
+
+        <div className="max-w-7xl w-full text-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8 }}
+            className="mb-4"
+          >
+            <h1 className="text-[15vw] md:text-[12vw] font-display font-black leading-[0.8] uppercase tracking-tighter select-none">
+              port<span className="text-gradient animate-glow">folio</span>
+            </h1>
+          </motion.div>
+
+          <div className="flex flex-col md:flex-row items-center justify-between mt-8 gap-8">
+            <motion.div 
+              initial={{ opacity: 0, x: -50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.5 }}
+              className="text-left"
+            >
+              <p className="text-xl md:text-2xl font-display font-light text-text-secondary tracking-widest uppercase">
+                Creative Designer
+              </p>
+              <div className="h-0.5 w-20 bg-accent-orange mt-2" />
+            </motion.div>
+
+            <motion.div 
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.7 }}
+              className="text-right"
+            >
+              <p className="font-signature text-4xl md:text-6xl text-white">
+                SaifxCC
+              </p>
+            </motion.div>
+          </div>
+        </div>
+
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.2, repeat: Infinity, duration: 2 }}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        >
+          <span className="text-[10px] uppercase tracking-[0.3em] text-text-secondary">Scroll</span>
+          <div className="w-px h-12 bg-linear-to-b from-accent-orange to-transparent" />
+        </motion.div>
+      </section>
+
+      {/* About Section */}
+      <section id="about" className="py-24 px-6 bg-bg-charcoal/50">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <motion.div 
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative"
+            >
+              <div className="aspect-square rounded-2xl overflow-hidden glow-border relative z-10">
+                <img 
+                  src="https://image2url.com/r2/default/images/1772595396465-a7415c43-7d05-4526-a4b5-467f89d3ab8a.png" 
+                  alt="SaifxCC" 
+                  className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+              <div className="absolute -top-4 -left-4 w-full h-full border border-accent-orange/20 rounded-2xl -z-0" />
+              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-accent-orange/20 blur-3xl -z-0" />
+            </motion.div>
+
+            <div className="space-y-6">
+              <SectionHeading title="About Me" subtitle="The Visionary" />
+              <motion.p 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-lg text-text-secondary leading-relaxed"
+              >
+                Hi, I’m Saif 21 years old — a passionate Graphic Designer specializing in bold, high-impact visuals for gaming and digital brands.
+              </motion.p>
+              <motion.p 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 }}
+                className="text-lg text-text-secondary leading-relaxed"
+              >
+                I help content creators, esports teams, and online businesses stand out with eye-catching thumbnails, banners, social media posts, and custom esports jersey designs. My style focuses on strong composition, sharp typography, and visuals that instantly grab attention.
+              </motion.p>
+              <motion.p 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="text-lg text-text-secondary leading-relaxed"
+              >
+                As a competitive gamer myself, I understand what works in the gaming industry — from intense color grading to aggressive typography and dynamic layouts. That experience helps me design visuals that don’t just look good… they perform.
+              </motion.p>
+              <motion.p 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 }}
+                className="text-lg text-text-secondary leading-relaxed font-medium text-white"
+              >
+                I believe design is not just about creativity — it’s about strategy, clarity, and results.
+              </motion.p>
+              
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="flex gap-4 pt-4"
+              >
+                <a href="#contact" className="px-8 py-3 rounded-full bg-gradient-accent text-white font-bold hover:scale-105 transition-transform">
+                  Let's Talk
+                </a>
+                <a href="#" className="px-8 py-3 rounded-full border border-white/10 hover:bg-white/5 transition-colors font-bold">
+                  Download CV
+                </a>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Skills Section */}
+      <section id="skills" className="py-24 px-6">
+        <div className="max-w-7xl mx-auto">
+          <SectionHeading title="My Expertise" subtitle="Skills" centered />
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {skills.map((skill, i) => (
+              <motion.div
+                key={skill.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="glass-panel p-8 rounded-2xl glow-border-hover group"
+              >
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="p-3 rounded-xl bg-accent-orange/10 text-accent-orange group-hover:bg-accent-orange group-hover:text-white transition-colors">
+                    {skill.icon}
+                  </div>
+                  <h3 className="text-xl font-bold">{skill.name}</h3>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-xs font-bold text-text-secondary uppercase tracking-tighter">
+                    <span>Proficiency</span>
+                    <span>{skill.level}%</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${skill.level}%` }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.5, ease: "easeOut" }}
+                      className="h-full bg-gradient-accent"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Projects Section */}
+      <section id="projects" className="py-24 px-6 bg-bg-charcoal/30">
+        <div className="max-w-7xl mx-auto">
+          <SectionHeading title="Selected Works" subtitle="Portfolio" />
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {projects.map((project, i) => (
+              <motion.div
+                key={project.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="group relative rounded-2xl overflow-hidden aspect-video glow-border-hover"
+              >
+                <img 
+                  src={project.image} 
+                  alt={project.title} 
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-bg-deep via-bg-deep/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8">
+                  {!['Thumbnail Design', 'Social Media Design', 'Jersey Design', 'Tournament Visuals', "Logo's"].includes(project.category) && (
+                    <p className="text-accent-orange text-xs font-bold uppercase tracking-widest mb-2">{project.category}</p>
+                  )}
+                  <h3 className={`text-2xl font-bold mb-1 ${["JERSEY/KIT DESIGN", "TOURNAMENT VISUALS", "LOGO'S"].includes(project.title) ? "text-accent-orange" : ""}`}>{project.title}</h3>
+                  {project.subtitle && (
+                    <p className={`text-sm mb-2 font-medium ${project.subtitle === "LOGO DESIGN" ? "text-white" : "text-accent-orange/80"}`}>
+                      {project.subtitle}
+                    </p>
+                  )}
+                  <p className="text-sm text-text-secondary mb-6 line-clamp-2">{project.description}</p>
+                  <div className="flex gap-4">
+                    <button className="p-3 rounded-full bg-white/10 hover:bg-accent-orange transition-colors">
+                      <ExternalLink size={18} />
+                    </button>
+                    <button 
+                      onClick={() => {
+                        if (project.id === 1) setActiveGallery('thumbnails');
+                        if (project.id === 2) setActiveGallery('social-media');
+                        if (project.id === 3) setActiveGallery('jersey');
+                        if (project.id === 4) setActiveGallery('tournament');
+                        if (project.id === 5) setActiveGallery('logos');
+                      }}
+                      className="flex items-center gap-2 px-6 py-2 rounded-full bg-white text-bg-deep font-bold text-sm hover:bg-accent-orange hover:text-white transition-colors"
+                    >
+                      View Details <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-24 px-6 bg-bg-charcoal/50 overflow-hidden">
+        <div className="max-w-7xl mx-auto">
+          <SectionHeading title="Key Clients" centered />
+          
+          <div className="flex flex-wrap justify-center gap-8">
+            {testimonials.map((t, i) => (
+              <motion.div
+                key={t.name}
+                initial={{ opacity: 0, x: 50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.2 }}
+                className="glass-panel p-8 rounded-2xl max-w-md relative glow-border"
+              >
+                <div className="absolute -top-6 left-8 text-6xl text-accent-orange/20 font-serif">"</div>
+                <p className="text-text-secondary italic mb-8 relative z-10 leading-relaxed">
+                  {t.content}
+                </p>
+                <div className="flex items-center gap-4">
+                  <img src={t.avatar} alt={t.name} className="w-12 h-12 rounded-full object-cover border-2 border-accent-orange/30" referrerPolicy="no-referrer" />
+                  <div>
+                    <h4 className="font-bold">{t.name}</h4>
+                    <p className="text-xs text-accent-orange font-medium uppercase tracking-widest">{t.role}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-24 px-6 relative">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-accent-orange/5 blur-[150px] -z-10" />
+        
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-16">
+            <div>
+              <SectionHeading title="Let's Create Something Bold" subtitle="Contact" />
+              <p className="text-lg text-text-secondary mb-12 leading-relaxed">
+                Whether you have a specific project in mind or just want to explore possibilities, I'm always open to new creative collaborations.
+              </p>
+              
+              <div className="space-y-8">
+                <a href="mailto:saifxcc43@gmail.com" className="flex items-center gap-6 group">
+                  <div className="w-12 h-12 rounded-full glass-panel flex items-center justify-center text-accent-orange group-hover:bg-accent-orange group-hover:text-white transition-all">
+                    <Mail size={20} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-text-secondary uppercase font-bold tracking-widest">Email Me</p>
+                    <p className="text-xl font-bold">saifxcc43@gmail.com</p>
+                  </div>
+                </a>
+                
+                <div className="flex gap-4 pt-8">
+                  {[
+                    { Icon: Instagram, href: "https://www.instagram.com/saifx.cc?igsh=MW1jOWU3ZGt4bWhubw==" },
+                    { Icon: WhatsApp, href: "https://wa.me/923284358035" },
+                    { Icon: Mail, href: "mailto:saifxcc43@gmail.com" }
+                  ].map(({ Icon, href }, i) => (
+                    <motion.a
+                      key={i}
+                      href={href}
+                      target={href.startsWith('mailto') ? undefined : "_blank"}
+                      rel={href.startsWith('mailto') ? undefined : "noopener noreferrer"}
+                      whileHover={{ y: -5, scale: 1.1 }}
+                      className="w-12 h-12 rounded-full glass-panel flex items-center justify-center text-text-secondary hover:text-accent-orange hover:shadow-[0_0_15px_rgba(255,122,0,0.3)] transition-all"
+                    >
+                      <Icon size={20} />
+                    </motion.a>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="glass-panel p-10 rounded-3xl glow-border"
+            >
+              <form className="space-y-6" onSubmit={handleWhatsAppSubmit}>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold uppercase tracking-widest text-text-secondary">Name</label>
+                    <input 
+                      type="text" 
+                      name="name"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-accent-orange outline-none transition-colors" 
+                      placeholder="John Doe" 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold uppercase tracking-widest text-text-secondary">Email</label>
+                    <input 
+                      type="email" 
+                      name="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-accent-orange outline-none transition-colors" 
+                      placeholder="john@example.com" 
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase tracking-widest text-text-secondary">Subject</label>
+                  <input 
+                    type="text" 
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-accent-orange outline-none transition-colors" 
+                    placeholder="Project Inquiry" 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase tracking-widest text-text-secondary">Message</label>
+                  <textarea 
+                    name="message"
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    required
+                    rows={5} 
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:border-accent-orange outline-none transition-colors resize-none" 
+                    placeholder="Tell me about your vision..."
+                  ></textarea>
+                </div>
+                <button 
+                  type="submit"
+                  className="w-full py-4 rounded-xl bg-gradient-accent text-white font-bold text-lg shadow-lg shadow-accent-orange/20 hover:shadow-accent-orange/40 hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
+                >
+                  Send Message <Send size={20} />
+                </button>
+              </form>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-12 px-6 border-t border-white/5">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="text-center md:text-left">
+            <h2 className="text-2xl font-display font-bold mb-2">SX<span className="text-accent-orange">.</span></h2>
+            <p className="text-sm text-text-secondary">© 2026 SaifxCC. All rights reserved.</p>
+          </div>
+
+          <div className="flex gap-4">
+            {[
+              { Icon: Instagram, href: "https://www.instagram.com/saifx.cc?igsh=MW1jOWU3ZGt4bWhubw==", size: 18 },
+              { Icon: WhatsApp, href: "https://wa.me/923284358035", size: 18 },
+              { Icon: Mail, href: "mailto:saifxcc43@gmail.com", size: 18 }
+            ].map(({ Icon, href, size }, i) => (
+              <a 
+                key={i} 
+                href={href} 
+                target={href.startsWith('mailto') ? undefined : "_blank"}
+                rel={href.startsWith('mailto') ? undefined : "noopener noreferrer"}
+                className="text-text-secondary hover:text-accent-orange transition-colors"
+              >
+                <Icon size={size} />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="mt-12 h-px w-full bg-linear-to-r from-transparent via-accent-orange/20 to-transparent" />
+      </footer>
+
+      {/* Floating Hire Me Button (Mobile Only) */}
+      <motion.a
+        href="#contact"
+        initial={{ y: 100 }}
+        animate={{ y: 0 }}
+        className="fixed bottom-6 right-6 md:hidden z-50 p-4 rounded-full bg-gradient-accent text-white shadow-2xl shadow-accent-orange/40"
+      >
+        <Mail size={24} />
+      </motion.a>
+      <GalleryModal 
+        isOpen={activeGallery === 'thumbnails'} 
+        onClose={() => setActiveGallery(null)} 
+        images={thumbnailGallery} 
+        title="Thumbnail Design Gallery" 
+      />
+      <GalleryModal 
+        isOpen={activeGallery === 'social-media'} 
+        onClose={() => setActiveGallery(null)} 
+        images={socialMediaGallery} 
+        title="Social Media Design Gallery" 
+        aspectRatio="aspect-square"
+      />
+      <GalleryModal 
+        isOpen={activeGallery === 'jersey'} 
+        onClose={() => setActiveGallery(null)} 
+        images={jerseyGallery} 
+        title="Jersey Design Gallery" 
+        aspectRatio="aspect-square"
+      />
+      <GalleryModal 
+        isOpen={activeGallery === 'logos'} 
+        onClose={() => setActiveGallery(null)} 
+        images={logoGallery} 
+        title="Logo Design Gallery" 
+        aspectRatio="aspect-square"
+      />
+      <GalleryModal 
+        isOpen={activeGallery === 'tournament'} 
+        onClose={() => setActiveGallery(null)} 
+        images={tournamentVisualsGallery} 
+        title="Tournament Visuals Gallery" 
+        aspectRatio="aspect-[4/5]"
+        singleRow={false}
+        rowsCount={5}
+      />
+    </div>
+  );
+}
